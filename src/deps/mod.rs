@@ -51,13 +51,13 @@ pub fn libraries(info: &PackageManifest, profile: &Profile, switches: &BuildSwit
                 }
                 path
             }
-            Dependency::Package { src, targets, features } => src.clone(),
+            Dependency::Package { src, .. } => src.clone(),
             Dependency::Vcpkg {
                 vcpkg,
-                version,
                 features,
                 targets,
                 pkg_config,
+                ..
             } => {
                 vcpkg_pkgs.push(vcpkg::VcpkgDependency {
                     name: vcpkg.to_string_lossy().to_ascii_lowercase(),

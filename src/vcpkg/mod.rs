@@ -1,10 +1,7 @@
 use crate::deps::Dependencies;
 use crate::log_info_ln;
 use serde::Serialize;
-use std::{
-    collections::HashMap,
-    path::PathBuf,
-};
+use std::{collections::HashMap, path::PathBuf};
 
 #[derive(Serialize)]
 pub struct VcpkgDependency {

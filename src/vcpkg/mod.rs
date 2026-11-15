@@ -1,8 +1,10 @@
 use crate::deps::Dependencies;
 use crate::log_info_ln;
 use serde::Serialize;
-use std::collections::HashMap;
-use std::path::PathBuf;
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+};
 
 #[derive(Serialize)]
 pub struct VcpkgDependency {
@@ -50,7 +52,7 @@ pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
         .canonicalize()
         .unwrap();
 
-    let output = std::process::Command::new("pkg-config")
+    let output = std::process::Command::new("pkgconf")
         .arg("--libs-only-l")
         .args(packages)
         .env("PKG_CONFIG_PATH", pkg_config_path)

@@ -20,13 +20,13 @@ pub fn pull_packages(packages: Vec<VcpkgDependency>, triplet: &str, deps: &mut D
     data.insert("dependencies".to_string(), packages);
     std::fs::write("vcpkg.json", serde_json::to_string_pretty(&data).unwrap()).unwrap();
 
-    log_info_ln!("{:-<80}", "pulling vcpkg dependencies");
-    std::process::Command::new("vcpkg")
-        .arg("install")
-        .arg("--triplet")
-        .arg(triplet)
-        .output()
-        .unwrap();
+    // log_info_ln!("{:-<80}", "pulling vcpkg dependencies");
+    // std::process::Command::new("vcpkg")
+    //     .arg("install")
+    //     .arg("--triplet")
+    //     .arg(triplet)
+    //     .output()
+    //     .unwrap();
 
     std::env::set_current_dir("..").unwrap();
 
@@ -50,7 +50,7 @@ pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
         .canonicalize()
         .unwrap();
 
-    let output = std::process::Command::new("pkg-config")
+    let output = std::process::Command::new("pkgconf")
         .arg("--libs-only-l")
         .args(packages)
         .env("PKG_CONFIG_PATH", pkg_config_path)
@@ -58,7 +58,7 @@ pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
         .unwrap();
 
     String::from_utf8_lossy(&output.stdout)
-        .split(' ')
-        .map(|l| l.trim().strip_prefix("-l").unwrap_or(l).to_owned())
+        .split_whitespace()
+        .map(|l| l.strip_prefix("-l").unwrap_or(l).to_owned())
         .collect()
 }

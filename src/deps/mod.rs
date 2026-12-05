@@ -159,7 +159,7 @@ pub fn libraries(info: &PackageManifest, profile: &Profile, switches: &BuildSwit
 
     vcpkg::pull_packages(vcpkg_pkgs, &info.vcpkg.triplet, &mut deps, profile.is_debug());
     let pkgs = vcpkg::run_pkgconfig(pkgconfig_pkgs, profile.is_debug());
-    deps.archives.extend(pkgs.into_iter().map(|p| PathBuf::from(p)));
+    deps.archives.extend(pkgs.into_iter().map(PathBuf::from));
 
     Ok(deps)
 }

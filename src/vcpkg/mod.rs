@@ -57,7 +57,7 @@ pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
         .unwrap();
 
     String::from_utf8_lossy(&output.stdout)
-        .split(' ')
-        .map(|l| l.trim().strip_prefix("-l").unwrap_or(l).to_owned())
+        .split_whitespace()
+        .map(|l| l.strip_prefix("-l").unwrap_or(l).to_owned())
         .collect()
 }

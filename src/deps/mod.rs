@@ -60,18 +60,22 @@ pub fn libraries(info: &PackageManifest, profile: &Profile, switches: &BuildSwit
                 pkg_config,
             } => {
                 vcpkg_pkgs.push(vcpkg::VcpkgDependency {
-                    name: lib.0.to_ascii_lowercase(),
+                    name: vcpkg.to_string_lossy().to_ascii_lowercase(),
                     features: features.clone(),
                 });
-                for tar in targets {
-                    if let Some(false) = pkg_config {
-                        if toolchain.is_msvc_compatible() {
-                            deps.archives.push(tar.with_extension("lib"));
+                if targets.is_empty() {
+                    pkgconfig_pkgs.push(vcpkg);
+                } else {
+                    for tar in targets {
+                        if let Some(false) = pkg_config {
+                            if toolchain.is_msvc_compatible() {
+                                deps.archives.push(tar.with_extension("lib"));
+                            } else {
+                                deps.archives.push(tar.clone());
+                            }
                         } else {
-                            deps.archives.push(tar.clone());
+                            pkgconfig_pkgs.push(tar);
                         }
-                    } else {
-                        pkgconfig_pkgs.push(tar);
                     }
                 }
                 continue;

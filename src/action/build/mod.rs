@@ -53,7 +53,7 @@ impl BuildInfo {
         // extract settings for current profile
         let mut profile = build.get(&switches.profile)?.to_owned();
 
-        // BANDAID: collect all headers from all (direct) include directories (for incremental builds)
+        // FIX: currently collects all headers from all (direct) include directories (for incremental builds)
         let mut headers = Vec::new();
         if build.artefact.is_lib() {
             if !std::fs::exists("include").unwrap_or_default() {

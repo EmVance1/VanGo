@@ -3,7 +3,7 @@ use crate::log_info_ln;
 use serde::Serialize;
 use std::{collections::HashMap, path::PathBuf};
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct VcpkgDependency {
     pub name: String,
     pub features: Vec<String>,
@@ -13,21 +13,6 @@ pub fn pull_packages(packages: Vec<VcpkgDependency>, triplet: &str, deps: &mut D
     if packages.is_empty() {
         return;
     }
-    let _ = std::fs::create_dir("bin");
-    std::env::set_current_dir("bin").unwrap();
-    let mut data = HashMap::new();
-    data.insert("dependencies".to_string(), packages);
-    std::fs::write("vcpkg.json", serde_json::to_string_pretty(&data).unwrap()).unwrap();
-
-    log_info_ln!("{:-<80}", "pulling vcpkg dependencies");
-    std::process::Command::new("vcpkg")
-        .arg("install")
-        .arg("--triplet")
-        .arg(triplet)
-        .output()
-        .unwrap();
-
-    std::env::set_current_dir("..").unwrap();
 
     deps.incdirs.push(format!("bin/vcpkg_installed/{}/include", triplet).into());
     if debug {
@@ -37,6 +22,25 @@ pub fn pull_packages(packages: Vec<VcpkgDependency>, triplet: &str, deps: &mut D
         deps.libdirs.push(format!("bin/vcpkg_installed/{}/lib", triplet).into());
         deps.rpaths.push(format!("bin/vcpkg_installed/{}/lib", triplet).into());
     }
+
+    let _ = std::fs::create_dir("bin");
+    let mut data = HashMap::new();
+    data.insert("dependencies".to_string(), packages);
+    let manifest = serde_json::to_string_pretty(&data).unwrap();
+    if let Ok(old_manifest) = std::fs::read_to_string("bin/vcpkg.json")
+        && manifest == old_manifest
+    {
+        return;
+    }
+    std::fs::write("bin/vcpkg.json", manifest).unwrap();
+
+    log_info_ln!("{:-<80}", "pulling vcpkg dependencies");
+    let _ = std::process::Command::new("vcpkg")
+        .current_dir("bin")
+        .arg("install")
+        .arg("--triplet")
+        .arg(triplet)
+        .output();
 }
 
 pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
@@ -50,9 +54,9 @@ pub fn run_pkgconfig(packages: Vec<&PathBuf>, debug: bool) -> Vec<String> {
         .unwrap();
 
     let output = std::process::Command::new("pkgconf")
+        .env("PKG_CONFIG_PATH", pkg_config_path)
         .arg("--libs-only-l")
         .args(packages)
-        .env("PKG_CONFIG_PATH", pkg_config_path)
         .output()
         .unwrap();
 

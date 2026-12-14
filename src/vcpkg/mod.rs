@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-use crate::deps::Dependencies;
-use crate::log_info_ln;
-=======
 use crate::{deps::Dependencies, log_info_ln};
->>>>>>> 29fc0baa69ab9d78ccc4ff8c2c36248aa2bc0d91
 use serde::Serialize;
 use std::{collections::HashMap, path::PathBuf};
 

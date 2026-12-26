@@ -54,6 +54,7 @@ pub fn libraries(info: &PackageManifest, profile: &Profile, switches: &BuildSwit
             Dependency::Package { src, .. } => src.clone(),
             Dependency::Vcpkg {
                 vcpkg,
+                version,
                 features,
                 targets,
                 pkg_config,
@@ -61,6 +62,7 @@ pub fn libraries(info: &PackageManifest, profile: &Profile, switches: &BuildSwit
             } => {
                 vcpkg_pkgs.push(vcpkg::VcpkgDependency {
                     name: vcpkg.to_string_lossy().to_ascii_lowercase(),
+                    version: version.clone(),
                     features: features.clone(),
                 });
                 if targets.is_empty() {

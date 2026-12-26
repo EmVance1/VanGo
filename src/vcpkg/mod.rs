@@ -5,6 +5,8 @@ use std::{collections::HashMap, path::PathBuf};
 #[derive(Debug, Serialize)]
 pub struct VcpkgDependency {
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
     pub features: Vec<String>,
 }
 

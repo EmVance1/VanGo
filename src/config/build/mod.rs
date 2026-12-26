@@ -104,7 +104,7 @@ pub enum Dependency {
     Vcpkg {
         vcpkg: PathBuf,
         #[serde(default)]
-        version: Vec<PathBuf>,
+        version: Option<String>,
         #[serde(default)]
         features: Vec<String>,
         #[serde(default)]

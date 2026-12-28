@@ -73,6 +73,7 @@ int func(int a, int b) {{
 name = \"{name}\"
 version = \"0.1.0\"
 lang = \"{lang}\"
+type = \"executable\"
 
 {warns}
 [dependencies]

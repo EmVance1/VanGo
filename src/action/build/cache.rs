@@ -1,12 +1,14 @@
 use crate::{
     cli::BuildSwitches,
-    config::{BuildSettings, WarnLevel},
+    config::{BuildSettings, Language, WarnLevel},
 };
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[allow(clippy::struct_excessive_bools)]
 struct BuildCache {
+    lang: Language,
+
     defines: Vec<String>,
     opt_level: u32,
     opt_size: bool,
@@ -27,10 +29,20 @@ struct BuildCache {
     tsan: bool,
     lsan: bool,
     ubsan: bool,
+
+    cflags: Vec<String>,
 }
 
-pub fn settings_changed(defines: Vec<String>, settings: &BuildSettings, switches: &BuildSwitches, outdir: &std::path::Path) -> bool {
+pub fn settings_changed(
+    lang: Language,
+    defines: Vec<String>,
+    settings: &BuildSettings,
+    switches: &BuildSwitches,
+    cflags: Vec<String>,
+    outdir: &std::path::Path,
+) -> bool {
     let newcache = BuildCache {
+        lang,
         defines,
         opt_level: settings.opt_level,
         opt_size: settings.opt_size,
@@ -51,6 +63,8 @@ pub fn settings_changed(defines: Vec<String>, settings: &BuildSettings, switches
         tsan: settings.tsan,
         lsan: settings.lsan,
         ubsan: settings.ubsan,
+
+        cflags,
     };
     let cachepath = outdir.join("build_cache.json");
     if let Ok(cachefile) = std::fs::read_to_string(&cachepath) {
@@ -60,7 +74,8 @@ pub fn settings_changed(defines: Vec<String>, settings: &BuildSettings, switches
         };
 
         // settings that may or may not trigger project rebuilds
-        newcache.defines != oldcache.defines
+        newcache.lang < oldcache.lang
+            || newcache.defines != oldcache.defines
             || newcache.opt_level != oldcache.opt_level
             || newcache.opt_size != oldcache.opt_size
             || newcache.opt_speed != oldcache.opt_speed
@@ -79,6 +94,7 @@ pub fn settings_changed(defines: Vec<String>, settings: &BuildSettings, switches
             || newcache.tsan != oldcache.tsan
             || newcache.lsan != oldcache.lsan
             || newcache.ubsan != oldcache.ubsan
+            || newcache.cflags != oldcache.cflags
     } else {
         let _ = std::fs::write(&cachepath, serde_json::to_string(&newcache).unwrap());
         true

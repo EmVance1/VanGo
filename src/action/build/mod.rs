@@ -114,7 +114,14 @@ impl BuildInfo {
         fsutil::ensure_out_dirs(Path::new("src"), &outdir);
 
         Ok(BuildInfo {
-            changed: cache::settings_changed(deps.defines.clone(), &profile.settings, switches, &outdir),
+            changed: cache::settings_changed(
+                build.lang,
+                deps.defines.clone(),
+                &profile.settings,
+                switches,
+                profile.compiler_options.clone(),
+                &outdir,
+            ),
             artefact: build.artefact,
             toolchain,
             lang: build.lang,
